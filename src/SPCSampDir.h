@@ -69,6 +69,19 @@ public:
 		}
 	}
 
+	double loop_ms_from_end() const {
+		if (loop_address <= end_address) {
+			if (0 != (end_address - loop_address) % BRR_CHUNK_SIZE) {
+				throw(std::exception("Check if loop is divisible by the BRR sample size"));
+			}
+			double samples_from_end = (end_address - loop_address) / BRR_CHUNK_SIZE * 16;
+			return (samples_from_end / 32000) * 1000;
+		}
+		else {
+			return 0;
+		}
+	}
+
 	size_t read(const uint8_t * data, size_t size);
 	void parse_brr(const uint8_t * brr, size_t available_size);
 

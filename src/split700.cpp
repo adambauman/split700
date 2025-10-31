@@ -309,8 +309,8 @@ bool Split700::PrintSPCInfo(const SPCFile & spc_file, const std::string & title,
 
 void Split700::PrintSampList(const SPCSampDir samples[], const std::vector<uint8_t> & srcns) const
 {
-	printf("|SRCN |SA    |LSA   |EA    |Size  |Loop   |\n");
-	printf("|-----|------|------|------|------|-------|\n");
+	printf("|SRCN |SA    |LSA   |EA    |Size  |Loop   |Loop MS f/End|\n");
+	printf("|-----|------|------|------|------|-------|-------------|\n");
 	for (auto itr_srcn = srcns.begin(); itr_srcn != srcns.end(); ++itr_srcn) {
 		uint8_t srcn = *itr_srcn;
 		const SPCSampDir & sample = samples[srcn];
@@ -322,6 +322,7 @@ void Split700::PrintSampList(const SPCSampDir samples[], const std::vector<uint8
 		if (sample.looped) {
 			if (sample.loop_address >= sample.start_address && sample.loop_address < sample.end_address) {
 				printf("%6d |", sample.loop_sample());
+				printf("%12.1f |", sample.loop_ms_from_end());
 			}
 			else {
 				printf("%6s |", "?");
@@ -329,11 +330,12 @@ void Split700::PrintSampList(const SPCSampDir samples[], const std::vector<uint8
 		}
 		else {
 			printf("%6s |", "-");
+			printf("%12s |", "-");
 		}
 
 		printf("\n");
 	}
-	printf("|-----|------|------|------|------|-------|\n");
+	printf("|-----|------|------|------|------|-------|-------------|\n");
 	printf("\n");
 }
 
@@ -567,6 +569,8 @@ std::string Split700::GetExportFilename(const SPCFile & spc_file, const std::str
 		if (sample.looped) {
 			sprintf(tmp, "%d", sample.loop_sample());
 			loop_info = "loop" + std::string(tmp);
+			sprintf(tmp, "-%.1fms", sample.loop_ms_from_end());
+			loop_info += std::string(tmp);
 		}
 		else {
 			loop_info = "noloop";
